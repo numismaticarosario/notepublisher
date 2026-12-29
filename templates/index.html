@@ -1,524 +1,696 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8" />
-  <title>NOTE PUBLISHER</title>
-  <style>
-    body { margin: 0; background: #f0f2f5; font-family: Arial, sans-serif; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
-    h1 { font-size: 2rem; color: #0d6efd; margin: 20px 0 40px 0; text-align: center; }
-    .layout { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; width: 100%; max-width: 1400px; margin-top: 20px; gap: 20px; }
-    .left-panel { display: flex; flex-direction: column; align-items: center; }
-    .dropzone { width: 100%; max-width: 320px; height: 100px; border: 2px dashed #cbd5e1; border-radius: 15px; background: #fff; display: flex; justify-content: center; align-items: center; color: #555; font-size: 1rem; text-align: center; margin-bottom: 20px; }
-    .dropzone.hover { border-color: #0d6efd; background: #e7f1ff; }
-    .dropzone.loaded { border-color: #198754; background: #eaffee; color: #198754; font-weight: bold; }
-    #placeholder { user-select: none; }
-    .action-btn { padding: 10px 20px; font-size: 1rem; border-radius: 10px; border: none; background: #0d6efd; color: white; cursor: not-allowed; margin-top: 5px; height: 42px; }
-    .clear-btn { padding: 10px 20px; font-size: 1rem; border-radius: 10px; border: none; background: #6c757d; color: white; cursor: pointer; margin-top: 5px; height: 42px; }
-    .clear-btn:hover { background: #5a6268; }
-    .btn-row { display: flex; align-items: center; gap: 10px; }
-    .data-panel { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
-    .field { display: flex; align-items: center; gap: 6px; }
-    .field label { font-weight: bold; min-width: 110px; text-align: right; }
-    .field input { flex: 1; height: 26px; border-radius: 6px; border: 1px solid #bbb; padding: 4px 8px; font-size: 0.85rem; background: #d3d3d3; color: #555; }
-    .field input:enabled { background: #fff; color: #000; }
-    .process-btn-row { display: flex; align-items: center; gap: 6px; margin-top: 20px; }
-    .process-btn-row label { min-width: 110px; }
-    .process-btn-row button { flex: 1; height: 42px; border-radius: 10px; border: none; background: #0d6efd; color: white; font-size: 0.95rem; cursor: not-allowed; }
-    .right-panel { grid-column: 3 / span 2; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; } 
-    .extended-field { display: flex; align-items: flex-start; gap: 6px; width: 100%; }
-    .extended-field label { font-weight: bold; min-width: 110px; text-align: right; padding-top: 6px; }
-    .extended-field input, .extended-field textarea { flex: 1; border-radius: 6px; border: 1px solid #bbb; padding: 6px 8px; font-size: 0.85rem; background: #d3d3d3; color: #555; }
-    .extended-field input:enabled, .extended-field textarea:enabled { background: #fff; color: #000; }
-    #titulo { height: 26px; }
-    #descripcion { height: 280px; resize: none; overflow: hidden; }
-
-    .excel-btn-container { 
-      display: flex; 
-      justify-content: center; 
-      width: calc(100% - 110px);
-      margin-top: 10px; 
-      margin-left: 110px; 
-    }
-    #excelBtn { padding: 10px 20px; font-size: 1rem; border-radius: 10px; border: none; background: #0d6efd; color: white; cursor: not-allowed; height: 42px; }
-
-    /* --- ML TEMPLATE SECTION --- */
-    .ml-section { display: flex; flex-direction: column; align-items: center; width: 100%; margin-top: 28px; }
-    #dropzoneML { width: 100%; max-width: 320px; height: 100px; border: 2px dashed #cbd5e1; border-radius: 15px; background: #fff; display: flex; justify-content: center; align-items: center; color: #555; font-size: 1rem; text-align: center; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
-    #dropzoneML.hover { border-color: #0d6efd; background: #e7f1ff; }
-    #dropzoneML.loaded { border-color: #198754; background: #eaffee; color: #198754; font-weight: bold; }
-    #downloadBtn {
-      margin-top: 28px;
-      padding: 10px 20px;
-      font-size: 1rem;
-      border-radius: 10px;
-      border: none;
-      background: #0d6efd;
-      color: white;
-      cursor: not-allowed;
-      height: 42px;
-      width: 100%;
-      max-width: 320px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-    #downloadBtn .badge {
-      background: white;
-      color: #0d6efd;
-      font-weight: bold;
-      font-size: 0.8rem;
-      border-radius: 20px;
-      padding: 2px 9px;
-      min-width: 24px;
-      text-align: center;
-    }
-
-    /* --- URL DROPZONE --- */
-    #dropzoneURL {
-      margin-top: 28px;
-      width: 100%;
-      max-width: 320px;
-      height: 100px;
-      border: 2px dashed #cbd5e1;
-      border-radius: 15px;
-      background: #fff;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      color: #555;
-      font-size: 1rem;
-      text-align: center;
-      cursor: text;
-      transition: border-color 0.2s, background 0.2s;
-      position: relative;
-    }
-    #dropzoneURL.loaded {
-      border-color: #198754;
-      background: #eaffee;
-      color: #198754;
-      font-weight: bold;
-    }
-    #urlHiddenInput {
-      position: absolute;
-      opacity: 0;
-      width: 1px;
-      height: 1px;
-    }
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NOTE PUBLISHER - NR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#efeeec; --ink:#161513; --muted:#5f5c58; --line:#d6d3cf; --card:#fff; --soft:#f4f3f1; --ok:#245a35; --okbg:#eef6f0; --err:#8a1f1f; --errbg:#fbeeee; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Source Sans 3","Helvetica Neue",Arial,sans-serif; font-size:14px; }
+  .serif { font-family:"EB Garamond", Georgia, serif; }
+  header { border-bottom:1px solid var(--line); }
+  .head-in { max-width:1400px; margin:0 auto; padding:14px 28px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  header img { width:44px; height:44px; display:block; }
+  header .brand { font-family:"EB Garamond",Georgia,serif; letter-spacing:.3em; font-size:20px; margin-right:auto; white-space:nowrap; }
+  main { max-width:1400px; margin:0 auto; padding:18px 28px 40px; }
+  input, select, textarea { font:inherit; color:var(--ink); background:#fff; border:1px solid var(--line); border-radius:8px; height:34px; padding:0 10px; width:100%; }
+  textarea { height:auto; padding:10px; line-height:1.5; resize:vertical; }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--ink); }
+  .btn { font:inherit; background:#fff; border:1px solid var(--line); border-radius:8px; height:34px; padding:0 14px; color:var(--ink); cursor:pointer; white-space:nowrap; }
+  .btn:hover { border-color:var(--ink); }
+  .btn.dark { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .btn.dark:hover { background:#3c3a37; }
+  .btn:disabled { opacity:.5; cursor:not-allowed; }
+  .card { background:var(--card); border:1px solid #dedad5; border-radius:10px; padding:14px; }
+  .sec { font-family:"EB Garamond",Georgia,serif; letter-spacing:.14em; font-size:14px; text-transform:uppercase; margin:0 0 12px; }
+  .lbl { font-size:12px; color:var(--muted); margin:0 0 3px; display:block; }
+  .f { margin-bottom:9px; }
+  .grid-main { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,3fr); gap:14px; margin-top:14px; }
+  .grid-2 { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:14px; }
+  .stack { display:flex; flex-direction:column; gap:14px; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  input.auto { background:var(--soft); border-style:dashed; }
+  .na input[type=text]:disabled { background:var(--soft); color:#6b6762; border-style:dashed; }
+  .na .nack { display:flex; gap:5px; align-items:center; margin-top:4px; font-size:12px; color:var(--muted); cursor:pointer; width:max-content; }
+  .na .nack input { width:auto; height:auto; }
+  .rango { display:flex; align-items:center; gap:8px; }
+  .sep { border-top:1px solid #e6e3df; padding-top:10px; margin-top:3px; }
+  .drop { border:1px dashed #a9a59f; border-radius:8px; height:34px; padding:0 12px; display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted); cursor:pointer; background:#fff; max-width:220px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .drop.hover { border-color:var(--ink); }
+  .drop.loaded { border-style:solid; border-color:var(--ok); color:var(--ok); }
+  #tray { display:flex; gap:14px; flex-wrap:wrap; margin-top:12px; }
+  .thumb { width:74px; text-align:center; font-size:12px; color:var(--muted); position:relative; }
+  .thumb .del { position:absolute; top:-7px; right:-7px; width:22px; height:22px; border-radius:50%; border:1px solid var(--line); background:#fff; color:var(--ink); font-size:14px; line-height:20px; padding:0; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .thumb .del:hover { background:var(--errbg); color:var(--err); border-color:#e7c2c2; }
+  .thumb img { width:74px; height:74px; object-fit:cover; border-radius:8px; display:block; }
+  .note { width:150px; cursor:grab; }
+  .note img { width:150px; height:102px; object-fit:contain; background:#fff; border:1px solid #a9a59f; }
+  .note.dragging { opacity:.35; }
+  .note.over img { outline:2px solid var(--ink); outline-offset:2px; }
+  .trayDrop { flex:1 1 260px; min-height:102px; border:1px dashed #a9a59f; border-radius:8px; padding:14px; display:flex; align-items:center; justify-content:center; text-align:center; color:var(--muted); cursor:pointer; align-self:flex-start; }
+  .trayDrop.hover { border-color:var(--ink); background:#faf9f7; }
+  .checks { display:flex; gap:18px; margin-top:10px; font-size:13px; color:var(--muted); flex-wrap:wrap; }
+  .checks label { display:flex; gap:6px; align-items:center; cursor:pointer; }
+  .checks input { width:auto; height:auto; }
+  .stat { background:var(--soft); border-radius:8px; padding:6px 12px; }
+  .stat b { display:block; font-weight:600; }
+  .pubBar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:8px; }
+  .pubPhotos { display:flex; gap:8px; flex-wrap:wrap; }
+  .pubPhotos img { width:82px; height:60px; border-radius:6px; object-fit:contain; background:#fff; border:1px solid var(--line); }
+  .pubPhotos img.wait { opacity:.35; }
+  .pubPhotos img.bad { border:2px solid #c33; }
+  .msg { margin-top:10px; border-radius:8px; padding:10px 12px; font-size:13px; display:none; white-space:pre-wrap; word-break:break-word; }
+  .msg.ok { display:block; background:var(--okbg); color:var(--ok); border:1px solid #b9d7c2; }
+  .msg.err { display:block; background:var(--errbg); color:var(--err); border:1px solid #e7c2c2; }
+  .msg.info { display:block; background:var(--soft); color:var(--muted); border:1px solid var(--line); }
+  .msg a { color:inherit; }
+  .ml-btn { display:inline-flex; align-items:center; gap:7px; text-decoration:none; }
+  .ml-btn::before { content:""; width:8px; height:8px; border-radius:50%; background:#a9a59f; }
+  .ml-btn.off { background:var(--errbg); color:var(--err); border-color:#e7c2c2; }
+  .ml-btn.off::before { background:#c94a4a; }
+  .ml-btn.off:hover { border-color:var(--err); }
+  .ml-btn.on { background:var(--okbg); color:var(--ok); border-color:#b9d7c2; cursor:default; }
+  .ml-btn.on::before { background:#3f9a5c; }
+  .pill { font-size:12px; border-radius:999px; padding:5px 10px; border:1px solid var(--line); background:#fff; color:var(--muted); white-space:nowrap; }
+  .pill.on { color:var(--ok); border-color:#b9d7c2; background:var(--okbg); }
+  /* modal */
+  #cfgBack { position:fixed; inset:0; background:rgba(22,21,19,.5); display:none; align-items:flex-start; justify-content:center; padding:40px 16px; overflow:auto; z-index:10; }
+  #cfgBack.open { display:flex; }
+  #cfg { width:100%; max-width:620px; }
+  #cfg .g { display:grid; grid-template-columns:1fr 1fr; gap:10px 14px; }
+  #cfg .full { grid-column:1/-1; }
+  .q4 { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+  .hint { font-size:11px; color:var(--muted); margin-top:3px; }
+  .pubPhotos img { cursor:zoom-in; }
+  #lightbox { position:fixed; inset:0; background:rgba(22,21,19,.85); display:none; flex-direction:column; align-items:center; justify-content:center; gap:12px; z-index:20; padding:20px; }
+  #lightbox.open { display:flex; }
+  #lightbox img { max-width:min(90vw, 1200px); max-height:80vh; background:#fff; border-radius:6px; }
+  #lightbox .bar { display:flex; gap:10px; align-items:center; color:#efeeec; font-size:13px; }
+  /* instagram */
+  .ig-card { flex:1; display:flex; flex-direction:column; }
+  .ig-drop { border:1px dashed #a9a59f; border-radius:8px; min-height:92px; flex:1; padding:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:center; text-align:center; color:var(--muted); font-size:13px; cursor:pointer; margin-bottom:0; }
+  .ig-drop.hover { border-color:var(--ink); background:#faf9f7; }
+  .ig-drop .thumb { cursor:default; }
+  .ig-bar { display:flex; gap:8px; margin-top:9px; }
+  @media (max-width: 980px) { .grid-main, .grid-2 { grid-template-columns:1fr; } }
+</style>
 </head>
 <body>
-  <h1>NOTE PUBLISHER - NR</h1>
-  <div class="layout">
-    <div class="left-panel">
-      <!-- DROPZONE CAPTURAS -->
-      <div id="dropzone" class="dropzone">
-        <span id="placeholder">Arrastrar Captura Aquí</span>
-        <span id="filename" style="display:none; font-weight:bold;"></span>
-      </div>
-      <div class="btn-row">
-        <button id="clearBtn" class="clear-btn">Clear</button>
-        <button id="getDataBtn" class="action-btn" disabled>Obtener Datos</button>
-      </div>
 
-      <!-- SECCIÓN ML TEMPLATE -->
-      <div class="ml-section">
-        <div id="dropzoneML">
-          <span id="mlPlaceholder">Arrastrar Template ML Aquí</span>
-          <span id="mlFilename" style="display:none; font-weight:bold;"></span>
-        </div>
-        <button id="downloadBtn" disabled>
-          Descargar Excel
-          <span class="badge" id="rowCounter">0</span>
-        </button>
+<header>
+ <div class="head-in">
+  <img src="/static/logo_nr.png" alt="NR">
+  <div class="brand">NOTE PUBLISHER</div>
+  <div id="capDrop" class="drop" tabindex="0" title="Arrastrá, pegá o hacé clic para elegir la captura">&#128247; Captura</div>
+  <input type="file" id="capFile" accept="image/*" hidden>
+  <button class="btn" id="capBtn">Leer captura</button>
+  <input id="numistaId" placeholder="Numista N#" style="width:120px">
+  <button class="btn dark" id="numistaBtn">Traer</button>
+  <a class="btn ml-btn" id="mlPill" href="/ml/login">ML: verificando…</a>
+  <button class="btn" id="cfgOpen" title="Configuración">&#9881; Configuración</button>
+ </div>
+</header>
 
-        <!-- DROPZONE URL -->
-        <div id="dropzoneURL" tabindex="0">
-          <input id="urlHiddenInput" type="text" />
-          <span id="urlPlaceholder">Arrastrar URL Vigente Aquí</span>
-          <span id="urlDisplay" style="display:none; font-weight:bold;">✓ Active Temporary URL</span>
-        </div>
+<main>
+  <!-- FOTOS DEL BILLETE -->
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap">
+      <p class="sec" style="margin:0">Fotos del billete</p>
+      <div style="display:flex; gap:8px; align-items:center">
+        <span id="trayInfo" style="font-size:13px; color:var(--muted)">Sin fotos</span>
+        <button class="btn" id="trayAdd">Agregar fotos</button>
+        <button class="btn" id="trayClear">Vaciar</button>
       </div>
     </div>
-
-    <div class="data-panel">
-      <div class="field"><label>Pais:</label><input type="text" disabled></div>
-      <div class="field"><label>Valor:</label><input type="text" disabled></div>
-      <div class="field"><label>P / Bot. / N:</label><input type="text" disabled></div>
-      <div class="field"><label>Material:</label><input type="text" disabled></div>
-      <div class="field"><label>Tamaño:</label><input type="text" disabled></div>
-      <div class="field"><label>Fecha:</label><input type="text" disabled></div>
-      <div class="field"><label>Conservacion:</label><input type="text" disabled></div>
-      <div class="field"><label>Fisher:</label><input type="text" disabled></div>
-      <div class="field"><label>Diseño:</label><input type="text" disabled></div>
-      <div class="field"><label>Precio:</label><input type="text" disabled></div>
-      <div class="field"><label>Costo:</label><input type="text" id="costoInput" disabled></div>
-      <div class="process-btn-row">
-        <label></label>
-        <button id="processBtn" disabled>Procesar Info</button>
-      </div>
-    </div>
-
-    <div class="right-panel">
-      <div class="extended-field"><label>Título:</label><input type="text" id="titulo" disabled></div>
-      <div class="extended-field"><label>Descripción:</label><textarea id="descripcion" disabled></textarea></div>
-
-      <div class="excel-btn-container">
-        <button id="excelBtn" disabled>Agregar Fila</button>
-      </div>
+    <input type="file" id="trayFile" accept="image/*" multiple hidden>
+    <div id="tray"></div>
+    <div class="checks">
+      <label><input type="checkbox" id="optBg"> Quitar fondo (dejar blanco)</label>
+      <label><input type="checkbox" id="optTemp"> Usar foto temporal (de configuración)</label>
+      <span style="margin-left:auto">Arrastrá una foto sobre otra para cambiar el orden. La 1 es la portada.</span>
     </div>
   </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-  <script>
-    const placeholder = document.getElementById("placeholder");
-    const filenameSpan = document.getElementById("filename");
-    const getDataBtn = document.getElementById("getDataBtn");
-    const clearBtn = document.getElementById("clearBtn");
-    const processBtn = document.getElementById("processBtn");
-    const dropzone = document.getElementById("dropzone");
-    const titulo = document.getElementById("titulo");
-    const descripcion = document.getElementById("descripcion");
-    const excelBtn = document.getElementById("excelBtn");
+  <div class="grid-main">
+    <div class="stack">
+    <!-- DATOS NUMISTA -->
+    <div class="card">
+      <p class="sec">Datos Numista</p>
+      <div class="f"><label class="lbl">País</label><input id="pais"></div>
+      <div class="f"><label class="lbl">Valor</label><input id="valor"></div>
+      <div class="f"><label class="lbl" for="referencia">P / Bot. / N</label><input id="referencia"></div>
+      <div class="f"><label class="lbl" for="material">Material</label><input id="material"></div>
+      <div class="f"><label class="lbl" for="tamano">Tamaño</label><input id="tamano"></div>
+      <div class="msg" id="dataMsg"></div>
+    </div>
+    <!-- INSTAGRAM -->
+    <div class="card ig-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px">
+        <p class="sec" style="margin:0">Instagram</p>
+        <span class="pill" id="igPill">verificando…</span>
+      </div>
+      <div class="row2" style="margin-bottom:9px"><div><label class="lbl">País</label><input id="igPais"></div><div><label class="lbl">Año</label><input id="igAnio"></div></div>
+      <div id="igDrop" class="ig-drop" tabindex="0"></div>
+      <input type="file" id="igFile" accept="image/*" multiple hidden>
+      <div class="ig-bar">
+        <button class="btn" id="igClear" style="flex:1">Limpiar</button>
+        <button class="btn dark" id="igPublish" style="flex:2">Publicar en Instagram</button>
+      </div>
+      <div class="msg" id="igMsg"></div>
+    </div>
+    </div>
 
-    const dropzoneML = document.getElementById("dropzoneML");
-    const mlPlaceholder = document.getElementById("mlPlaceholder");
-    const mlFilename = document.getElementById("mlFilename");
-    const downloadBtn = document.getElementById("downloadBtn");
-    const rowCounter = document.getElementById("rowCounter");
+    <div class="stack">
+      <div class="grid-2">
+        <!-- DATOS EXPERTISE -->
+        <div class="card">
+          <p class="sec">Datos expertise</p>
+          <div class="row2 f">
+            <div><label class="lbl" for="fecha">Fecha</label><input id="fecha"></div>
+            <div><label class="lbl" for="conservacion">Conservación</label>
+              <input id="conservacion" list="consList" placeholder="XF">
+              <datalist id="consList"><option>P</option><option>F -</option><option>F</option><option>F +</option><option>VF -</option><option>VF</option><option>VF +</option><option>XF -</option><option>XF</option><option>XF +</option><option>Unc -</option><option>Unc</option></datalist></div>
+          </div>
+          <div class="row2 f">
+            <div><label class="lbl" for="fisher">Fisher</label><input id="fisher"></div>
+            <div><label class="lbl" for="diseno">Diseño</label><input id="diseno"></div>
+          </div>
+          <!-- Solo se suman a la descripción. Con Argentina arrancan activos; con otro país, en "No aplica" -->
+          <div class="row2 f sep" style="row-gap:9px">
+            <div class="na"><label class="lbl" for="serie">Serie</label><input type="text" id="serie" value="No aplica" disabled>
+              <label class="nack"><input type="checkbox" id="serieNa" checked> No aplica</label></div>
+            <div class="na"><label class="lbl" for="numDesde">Numeración (desde a hasta)</label>
+              <div class="rango"><input type="text" id="numDesde" aria-label="Numeración desde" value="No aplica" disabled><span>a</span><input type="text" id="numHasta" aria-label="Numeración hasta" value="No aplica" disabled></div>
+              <label class="nack"><input type="checkbox" id="numNa" checked> No aplica</label></div>
+            <div class="na"><label class="lbl" for="firmas">Firmas</label><input type="text" id="firmas" value="No aplica" disabled>
+              <label class="nack"><input type="checkbox" id="firmasNa" checked> No aplica</label></div>
+            <div class="na"><label class="lbl" for="agua">Marca de agua</label><input type="text" id="agua" value="No aplica" disabled>
+              <label class="nack"><input type="checkbox" id="aguaNa" checked> No aplica</label></div>
+          </div>
+          <div class="row2 sep">
+            <div><label class="lbl" for="precio">Precio (USD)</label><input id="precio" inputmode="decimal"></div>
+            <div><label class="lbl" for="costo">Costo (USD)</label><input id="costo" inputmode="decimal"></div>
+          </div>
+        </div>
+        <!-- ATRIBUTOS ML -->
+        <div class="card" style="display:flex; flex-direction:column">
+          <p class="sec">Atributos ML</p>
+          <div class="f"><label class="lbl" for="mlOrigen">Origen</label><input id="mlOrigen" class="auto" readonly tabindex="-1"></div>
+          <div class="row2 f">
+            <div><label class="lbl" for="mlValor">Valor del billete</label><input id="mlValor" class="auto" readonly tabindex="-1"></div>
+            <div><label class="lbl" for="mlAnio">Año de lanzamiento</label><input id="mlAnio" class="auto" readonly tabindex="-1"></div>
+          </div>
+          <div class="f"><label class="lbl" for="mlDiseno">Nombre del diseño</label><input id="mlDiseno" class="auto" readonly tabindex="-1"></div>
+          <div class="row2 f">
+            <div class="na"><label class="lbl" for="marca">Marca</label><input type="text" id="marca" value="No aplica" disabled>
+              <label class="nack"><input type="checkbox" id="marcaNa" checked> No aplica</label></div>
+            <div class="na"><label class="lbl" for="modelo">Modelo</label><input type="text" id="modelo" value="No aplica" disabled>
+              <label class="nack"><input type="checkbox" id="modeloNa" checked> No aplica</label></div>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:auto; padding-top:6px">
+            <button class="btn" id="clearBtn" style="flex:1">Limpiar</button>
+            <button class="btn dark" id="processBtn" style="flex:2">Procesar info</button>
+          </div>
+        </div>
+      </div>
 
-    const dropzoneURL = document.getElementById("dropzoneURL");
-    const urlPlaceholder = document.getElementById("urlPlaceholder");
-    const urlDisplay = document.getElementById("urlDisplay");
-    const urlHiddenInput = document.getElementById("urlHiddenInput");
+      <!-- PUBLICACIÓN -->
+      <div class="card" style="flex:1">
+        <p class="sec">Publicación</p>
+        <div class="f"><label class="lbl">Título <span id="titleCount"></span></label><input id="titulo"></div>
+        <div class="f"><label class="lbl">Descripción</label><textarea id="descripcion" rows="7"></textarea></div>
+        <div class="pubBar">
+          <div class="pubPhotos" id="pubPhotos"></div>
+          <div class="stat"><span class="lbl" style="margin:0">Precio ML</span><b id="precioML">—</b></div>
+          <div class="stat"><span class="lbl" style="margin:0">SKU</span><b id="sku">—</b></div>
+          <div class="stat"><span class="lbl" style="margin:0">Condición</span><b id="condicion">—</b></div>
+          <div style="margin-left:auto; display:flex; gap:8px">
+            <button class="btn" id="validateBtn" title="Revisa la publicación en ML sin publicarla">Validar</button>
+            <button class="btn dark" id="publishBtn" style="height:42px; padding:0 22px">Publicar en ML</button>
+          </div>
+        </div>
+        <div class="msg" id="pubMsg"></div>
+      </div>
+    </div>
+  </div>
+</main>
 
-    let currentFile = null;
-    let mlWorkbook = null;
-    let mlSheetName = null;
-    let pendingRows = [];
-    let rowCount = 0;
-    let activeURL = "";
+<!-- VISOR DE FOTOS -->
+<div id="lightbox">
+  <img id="lbImg" alt="Vista previa">
+  <div class="bar">
+    <span id="lbInfo"></span>
+    <a class="btn" id="lbDown" download="foto.jpg" style="display:inline-flex; align-items:center; text-decoration:none">Descargar</a>
+    <button class="btn" id="lbClose">Cerrar</button>
+  </div>
+</div>
 
-    // ── helpers enable/disable ──────────────────────────────────────────────
-    function checkEnableProcessBtn() {
-      const inputs = document.querySelectorAll(".data-panel input:not(#costoInput)");
-      const allEnabled = Array.from(inputs).every(input => !input.disabled);
-      processBtn.disabled = !allEnabled;
-      processBtn.style.cursor = allEnabled ? "pointer" : "not-allowed";
+<!-- CONFIGURACIÓN -->
+<div id="cfgBack">
+  <div id="cfg" class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px">
+      <span class="sec" style="margin:0">Configuración</span>
+      <button class="btn" id="cfgClose">Cerrar</button>
+    </div>
+    <div class="g">
+      <div><label class="lbl">Tipo de publicación / cuotas</label>
+        <select id="c_listing"><option value="gold_special">Clásica (sin cuotas)</option><option value="gold_pro">Premium (cuotas sin interés)</option></select></div>
+      <div><label class="lbl">Costo de envío</label>
+        <select id="c_ship"><option value="buyer">A cargo del comprador</option><option value="free">Envío gratis</option></select></div>
+      <div><label class="lbl">Garantía</label>
+        <select id="c_wtype"><option>Garantía del vendedor</option><option>Sin garantía</option></select></div>
+      <div><label class="lbl">Plazo de garantía</label>
+        <div style="display:flex; gap:6px"><input id="c_wtime"><select id="c_wunit"><option>días</option><option>meses</option></select></div></div>
+      <div class="full"><label class="lbl">Paquete: alto, ancho, largo (cm) y peso (g)</label>
+        <div class="q4"><input id="c_ph"><input id="c_pw"><input id="c_pl"><input id="c_pg"></div></div>
+      <div class="full"><label class="lbl">Precio ML = (USD × cotización) ÷ divisor + suma, redondeado hacia arriba a</label>
+        <div class="q4"><input id="c_rate"><input id="c_div"><input id="c_add"><input id="c_round"></div>
+        <div class="hint">Cotización · divisor · suma · redondeo</div></div>
+      <div><label class="lbl">Stock por publicación</label><input id="c_stock"></div>
+      <div><label class="lbl">Nuevo si conservación es</label><input id="c_new"><div class="hint">Separados por coma</div></div>
+      <div class="full"><label class="lbl">Publicación de referencia (categoría)</label><input id="c_ref"><div class="hint">Código MLA… o link de una publicación tuya de un billete</div></div>
+      <div class="full"><label class="lbl">URL de foto temporal</label><input id="c_temp" placeholder="https://http2.mlstatic.com/..."></div>
+      <div class="full"><label class="lbl">Texto estándar de Instagram</label><textarea id="c_igtext" rows="6"></textarea>
+        <div class="hint">{pais} y {año} se reemplazan por lo que escribas en la tarjeta</div></div>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; border-top:1px solid #e6e3df; padding-top:12px; gap:10px; flex-wrap:wrap">
+      <span id="cfgMl" style="font-size:13px; color:var(--muted)"></span>
+      <div style="display:flex; gap:8px">
+        <a class="btn" href="/ml/login" style="display:inline-flex; align-items:center; text-decoration:none">Conectar con ML</a>
+        <button class="btn dark" id="cfgSave">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// ───────────────────────── Configuración ─────────────────────────
+const DEFAULT_CFG = {
+  listing:"gold_special", ship:"buyer", wtype:"Garantía del vendedor", wtime:"7", wunit:"días",
+  ph:"10", pw:"15", pl:"1", pg:"100", rate:"1500", div:"0.84", add:"1000", round:"100",
+  stock:"1", newc:"Unc", ref:"MLA927806725",
+  temp:"",
+  igtext:"Billete {pais} {año}\nPick It en Rosario Centro sin Cargo\nEnvios a Todo el País\nLink para Comprar en BIO"
+};
+const CFG_FIELDS = { listing:"c_listing", ship:"c_ship", wtype:"c_wtype", wtime:"c_wtime", wunit:"c_wunit",
+  ph:"c_ph", pw:"c_pw", pl:"c_pl", pg:"c_pg", rate:"c_rate", div:"c_div", add:"c_add", round:"c_round",
+  stock:"c_stock", newc:"c_new", ref:"c_ref", temp:"c_temp", igtext:"c_igtext" };
+let cfg = loadCfg();
+function loadCfg(){ try { return {...DEFAULT_CFG, ...JSON.parse(localStorage.getItem("np_cfg")||"{}")}; } catch(e){ return {...DEFAULT_CFG}; } }
+function fillCfgForm(){ for (const [k,id] of Object.entries(CFG_FIELDS)) $(id).value = cfg[k] ?? ""; }
+$("cfgOpen").onclick = () => { fillCfgForm(); $("cfgBack").classList.add("open"); };
+$("cfgClose").onclick = () => $("cfgBack").classList.remove("open");
+$("cfgBack").addEventListener("click", e => { if (e.target.id === "cfgBack") $("cfgBack").classList.remove("open"); });
+$("cfgSave").onclick = () => {
+  for (const [k,id] of Object.entries(CFG_FIELDS)) cfg[k] = $(id).value.trim();
+  try { localStorage.setItem("np_cfg", JSON.stringify(cfg)); } catch(e) {}
+  $("cfgBack").classList.remove("open");
+  renderTray();
+};
+const num = s => parseFloat(String(s ?? "").replace(",", ".")) || 0;
+
+// ───────────────────────── Estado ML ─────────────────────────
+async function checkML(){
+  const b = $("mlPill");
+  try {
+    const r = await fetch("/ml/status"); const st = await r.json();
+    if (st.connected) {
+      b.className = "btn ml-btn on"; b.textContent = "ML conectado: " + st.nickname;
+      b.removeAttribute("href"); b.title = "Conexión activa con Mercado Libre";
+      $("cfgMl").textContent = "Conectado a ML: " + st.nickname;
+    } else {
+      b.className = "btn ml-btn off"; b.textContent = "Conectar con ML";
+      b.href = "/ml/login"; b.title = "Sin conexión: clic para conectar con Mercado Libre";
+      $("cfgMl").textContent = "Sin conexión con ML";
     }
+  } catch(e) {
+    b.className = "btn ml-btn off"; b.textContent = "ML sin respuesta"; b.href = "/ml/login";
+  }
+}
+checkML();
 
-    function checkEnableExcelBtn() {
-      if (!titulo.disabled && titulo.value.trim() !== "" &&
-          !descripcion.disabled && descripcion.value.trim() !== "") {
-        excelBtn.disabled = false;
-        excelBtn.style.cursor = "pointer";
-      }
+// ───────────────────────── Mensajes ─────────────────────────
+function msg(id, type, text, html){ const el = $(id); el.className = "msg " + type; if (html) el.innerHTML = text; else el.textContent = text; }
+function clearMsg(id){ $(id).className = "msg"; $(id).textContent = ""; }
+
+// ───────────────────────── Captura ─────────────────────────
+let capFile = null;
+function setCapture(file){ capFile = file; $("capDrop").textContent = "✓ Captura cargada"; $("capDrop").classList.add("loaded"); }
+$("capDrop").onclick = () => $("capFile").click();
+$("capFile").onchange = e => { if (e.target.files[0]) setCapture(e.target.files[0]); };
+["dragenter","dragover"].forEach(ev => $("capDrop").addEventListener(ev, e => { e.preventDefault(); $("capDrop").classList.add("hover"); }));
+["dragleave","drop"].forEach(ev => $("capDrop").addEventListener(ev, e => { e.preventDefault(); $("capDrop").classList.remove("hover"); }));
+$("capDrop").addEventListener("drop", e => { const f = e.dataTransfer.files?.[0]; if (f) setCapture(f); });
+document.addEventListener("paste", e => {
+  if (["INPUT","TEXTAREA"].includes(document.activeElement?.tagName)) return;
+  for (const it of (e.clipboardData?.items || [])) {
+    if (it.type.startsWith("image/")) { const b = it.getAsFile(); if (b) { setCapture(new File([b], "captura.png", {type:b.type})); e.preventDefault(); } break; }
+  }
+});
+const NUMISTA_KEYS = ["pais","valor","referencia","material","tamano"];
+$("capBtn").onclick = async () => {
+  if (!capFile) return msg("dataMsg","err","Primero arrastrá o pegá la captura.");
+  msg("dataMsg","info","Leyendo captura…");
+  const fd = new FormData(); fd.append("image", capFile);
+  try {
+    const r = await fetch("/extract", {method:"POST", body:fd}); const d = await r.json();
+    NUMISTA_KEYS.forEach(k => { if (d[k]) $(k).value = d[k]; });
+    syncAuto();
+    d.error ? msg("dataMsg","err",d.error) : msg("dataMsg","ok","Datos leídos de la captura.");
+  } catch(e) { msg("dataMsg","err","Error leyendo la captura: " + e); }
+};
+
+// ───────────────────────── Numista ─────────────────────────
+async function traerNumista(){
+  const id = $("numistaId").value.replace(/\D/g, "");
+  if (!id) return msg("dataMsg","err","Ingresá el número N# de Numista.");
+  msg("dataMsg","info","Consultando Numista N# " + id + "…");
+  try {
+    const r = await fetch("/numista/" + id); const d = await r.json();
+    if (!r.ok) return msg("dataMsg","err", d.error || "Error consultando Numista");
+    NUMISTA_KEYS.forEach(k => { $(k).value = d[k] || ""; });
+    syncAuto();
+    if (d.categoria && d.categoria !== "banknote") return msg("dataMsg","err","Ojo: ese N# no es de un billete (" + (d.titulo_numista || "sin título") + ").");
+    msg("dataMsg","ok","Numista: " + (d.titulo_numista || "datos cargados"));
+  } catch(e) { msg("dataMsg","err","Error consultando Numista: " + e); }
+}
+$("numistaBtn").onclick = traerNumista;
+$("numistaId").addEventListener("keydown", e => { if (e.key === "Enter") traerNumista(); });
+
+// ───────────────────────── Casillas "No aplica" ─────────────────────────
+const NA = { serie:["serie"], num:["numDesde","numHasta"], firmas:["firmas"], agua:["agua"], marca:["marca"], modelo:["modelo"] };
+const ARG = ["serie","num","firmas","agua"];     // campos para billetes argentinos
+function setNA(key, off){
+  $(key + "Na").checked = off;
+  NA[key].forEach(id => {
+    const el = $(id);
+    if (off && !el.disabled) el.dataset.prev = el.value;                  // guarda lo escrito por si destilda
+    if (off) el.value = "No aplica"; else if (el.disabled) el.value = el.dataset.prev || "";
+    el.disabled = off;
+  });
+}
+Object.keys(NA).forEach(key => $(key + "Na").onchange = () => { setNA(key, $(key + "Na").checked); if (!$(key + "Na").checked) $(NA[key][0]).focus(); });
+
+// ───────────────────────── Atributos automáticos ─────────────────────────
+const plain = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+let eraArg = false;
+function numero(t){       // "500 Pesos" -> 500 · "10 000 Pesos" -> 10000 · "1/2 Real" -> 0.5
+  const fr = t.match(/^\s*(\d+)\s*\/\s*(\d+)/); if (fr && +fr[2]) return String(fr[1] / fr[2]);
+  const m = t.match(/\d[\d.,\s]*/); if (!m) return "";
+  const n = m[0].replace(/\s/g, "").replace(/[.,]+$/, "");
+  return /^\d{1,3}([.,]\d{3})+$/.test(n) ? n.replace(/[.,]/g, "") : n.replace(",", ".");
+}
+function syncAuto(){
+  $("mlOrigen").value = v("pais"); $("mlValor").value = numero(v("valor"));
+  $("mlAnio").value = (v("fecha").match(/\d{4}/) || [""])[0]; $("mlDiseno").value = v("diseno");
+  const arg = /^argentin/.test(plain(v("pais")));
+  if (arg !== eraArg) { eraArg = arg; ARG.forEach(k => setNA(k, !arg)); }   // solo al cambiar de país: respeta lo que toques a mano
+}
+["pais","valor","fecha","diseno"].forEach(id => $(id).addEventListener("input", syncAuto));
+
+// ───────────────────────── Bandeja de fotos ─────────────────────────
+let tray = [];        // {file, url, bg}  todas van a este billete, en este orden
+let dragFrom = null;
+
+function addPhotos(files){
+  const all = [...files];
+  const ok = all.filter(f => /^image\/(jpeg|png|webp)$/.test(f.type));
+  ok.sort((a,b) => a.name.localeCompare(b.name, undefined, {numeric:true}));
+  ok.forEach(f => tray.push({file:f, url:URL.createObjectURL(f), bg:null}));
+  if (ok.length < all.length) msg("pubMsg","err","Algunas fotos no se cargaron: solo se aceptan JPG, PNG o WEBP. Si el celular guarda en HEIC, pasalas a JPG.");
+  renderTray();
+}
+function renderTray(){
+  const box = $("tray"); box.innerHTML = "";
+  tray.forEach((t, i) => {
+    const d = document.createElement("div"); d.className = "thumb note"; d.draggable = true; d.title = t.file.name;
+    const img = document.createElement("img"); img.src = t.url; img.alt = "Foto " + (i + 1); img.draggable = false;
+    const cap = document.createElement("div"); cap.style.marginTop = "4px"; cap.textContent = i ? String(i + 1) : "1 · portada";
+    const del = document.createElement("button"); del.className = "del"; del.type = "button"; del.textContent = "×";
+    del.setAttribute("aria-label", "Quitar foto " + (i + 1));
+    del.onclick = () => { URL.revokeObjectURL(t.url); tray.splice(tray.indexOf(t), 1); renderTray(); };
+    d.addEventListener("dragstart", e => { dragFrom = i; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(i)); d.classList.add("dragging"); });
+    d.addEventListener("dragend", () => { dragFrom = null; d.classList.remove("dragging"); });
+    d.addEventListener("dragover", e => { if (dragFrom !== null) { e.preventDefault(); d.classList.add("over"); } });
+    d.addEventListener("dragleave", () => d.classList.remove("over"));
+    d.addEventListener("drop", e => {
+      if (dragFrom === null) return;
+      e.preventDefault(); e.stopPropagation();
+      const [m] = tray.splice(dragFrom, 1); tray.splice(i, 0, m); dragFrom = null; renderTray();
+    });
+    d.append(img, cap, del); box.append(d);
+  });
+  const drop = document.createElement("div"); drop.id = "trayDrop"; drop.className = "trayDrop"; drop.textContent = "Arrastrá acá las fotos de este billete";
+  drop.onclick = () => $("trayFile").click(); box.append(drop);
+  $("trayInfo").textContent = tray.length ? tray.length + (tray.length === 1 ? " foto" : " fotos") : "Sin fotos";
+  renderPubPhotos();
+}
+function clearTray(){ tray.forEach(t => URL.revokeObjectURL(t.url)); tray = []; renderTray(); }
+function photoBlob(t){
+  if (!$("optBg").checked) return Promise.resolve(t.file);        // tal cual
+  if (!t.bg) t.bg = (async () => {
+    const fd = new FormData(); fd.append("image", t.file);
+    const r = await fetch("/bg-remove", {method:"POST", body:fd});
+    if (!r.ok) throw new Error("No se pudo dejar en blanco el fondo de la foto " + t.file.name + ". Sacala sobre un fondo liso y oscuro, o destildá 'Quitar fondo'.");
+    return r.blob();
+  })().catch(e => { t.bg = null; throw e; });
+  return t.bg;
+}
+let pubRender = 0;
+async function renderPubPhotos(){
+  const turn = ++pubRender, box = $("pubPhotos"); box.innerHTML = "";
+  if ($("optTemp").checked) { if (cfg.temp) { const img = document.createElement("img"); img.src = cfg.temp; img.title = "Foto temporal"; box.append(img); } return; }
+  const imgs = tray.map(t => {
+    const img = document.createElement("img"); img.src = t.url; img.alt = ""; img.title = "Ver en grande";
+    img.onclick = () => openLightbox(img.src, t.file.name); box.append(img);
+    if ($("optBg").checked) img.className = "wait";
+    return img;
+  });
+  if (!$("optBg").checked) return;
+  for (let k = 0; k < imgs.length; k++) {          // de a una, para no cargar el servidor
+    if (turn !== pubRender) return;
+    try { const b = await photoBlob(tray[k]); if (turn !== pubRender) return; imgs[k].src = URL.createObjectURL(b); imgs[k].className = ""; }
+    catch(e) { if (turn !== pubRender) return; imgs[k].className = "bad"; msg("pubMsg","err", e.message); }
+  }
+}
+function openLightbox(src, name){
+  $("lbImg").src = src; $("lbDown").href = src;
+  $("lbDown").download = name.replace(/\.[^.]+$/, "") + ($("optBg").checked ? "_fondo_blanco.jpg" : ".jpg");
+  $("lbImg").onload = () => { $("lbInfo").textContent = `${$("lbImg").naturalWidth} × ${$("lbImg").naturalHeight} px` + ($("optBg").checked ? " · fondo blanco, así se sube a ML" : " · se sube tal cual"); };
+  $("lightbox").classList.add("open");
+}
+$("lbClose").onclick = () => $("lightbox").classList.remove("open");
+$("lightbox").addEventListener("click", e => { if (e.target.id === "lightbox") $("lightbox").classList.remove("open"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("lightbox").classList.remove("open"); });
+$("optBg").onchange = renderPubPhotos;
+$("optTemp").onchange = renderPubPhotos;
+$("trayAdd").onclick = () => $("trayFile").click();
+$("trayFile").onchange = e => { addPhotos(e.target.files); e.target.value = ""; };
+$("trayClear").onclick = clearTray;
+// soltar fotos en cualquier parte de la pantalla (salvo Captura e Instagram, que tienen su propia zona)
+["dragenter","dragover"].forEach(ev => document.addEventListener(ev, e => { if (dragFrom === null && e.dataTransfer?.types?.includes("Files")) { e.preventDefault(); $("trayDrop").classList.add("hover"); } }));
+document.addEventListener("dragleave", e => { if (!e.relatedTarget) $("trayDrop").classList.remove("hover"); });
+document.addEventListener("drop", e => {
+  $("trayDrop").classList.remove("hover");
+  if (dragFrom !== null || e.defaultPrevented || !e.dataTransfer?.files?.length) return;
+  e.preventDefault(); addPhotos(e.dataTransfer.files);
+});
+
+// ───────────────────────── Procesar info ─────────────────────────
+const CONS_MAP = { "P":"pobre","F -":"bueno -","F":"bueno","F +":"bueno +","VF -":"muy bueno -","VF":"muy bueno","VF +":"muy bueno +",
+  "XF -":"excelente -","XF":"excelente","XF +":"excelente +","Unc -":"nuevo sin uso -","Unc":"nuevo sin uso" };
+const PRICE_CODE = { "0":"O","1":"M","2":"U","3":"R","4":"C","5":"I","6":"E","7":"L","8":"A","9":"G", ",":"-", ".":"-" };
+const v = id => $(id).value.trim().replace(/\s+/g, " ");
+let computed = null;
+
+function computePrice(){
+  const usd = num(v("precio"));
+  let p = (usd * num(cfg.rate)) / (num(cfg.div) || 1) + num(cfg.add);
+  const r = num(cfg.round) || 1;
+  return Math.ceil(p / r) * r;
+}
+function computeSku(){
+  const precio = num(v("precio")), costo = num(v("costo"));
+  if (!costo) return "";
+  if (costo >= precio) throw new Error("El costo es mayor o igual al precio: no se puede generar el SKU.");
+  const ganancia = Math.round((precio - costo) * 10) / 10;
+  const fmt = n => String(n).replace(".", "P");
+  return `X${fmt(costo)}Z${fmt(ganancia)}`;
+}
+function isNew(){ const list = (cfg.newc || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean); return list.includes(v("conservacion").toLowerCase()); }
+
+$("processBtn").onclick = () => {
+  clearMsg("pubMsg");
+  const req = ["pais","valor","referencia","fecha","conservacion","precio"];
+  const NOMBRES = {pais:"País", valor:"Valor", referencia:"P / Bot. / N", fecha:"Fecha", conservacion:"Conservación", precio:"Precio"};
+  const falta = req.filter(k => !v(k)).map(k => NOMBRES[k]);
+  if (falta.length) return msg("pubMsg","err","Faltan datos: " + falta.join(", "));
+  if (!num(v("precio"))) return msg("pubMsg","err","El precio tiene que ser un número mayor a cero.");
+  if (!$("numNa").checked && !v("numDesde") !== !v("numHasta")) return msg("pubMsg","err","Completá los dos números de la numeración (desde y hasta), o tildá No aplica.");
+  syncAuto();
+  let sku;
+  try { sku = computeSku(); } catch(e) { return msg("pubMsg","err", e.message); }
+
+  let t = `${v("pais")} - ${v("valor")} - Año ${v("fecha")} - ${v("referencia")}`;
+  if (v("fisher")) t += ` - ${v("fisher")}`;
+  $("titulo").value = t;
+
+  const cons = v("conservacion"), consTxt = CONS_MAP[cons] ? ` (${CONS_MAP[cons]})` : "";
+  // mismo orden en que se cargan los campos; los vacíos y los "No aplica" no salen
+  let desc = `Billete ${v("material") ? `impreso en ${v("material")} ` : ""}de ${v("pais").toUpperCase()} de ${v("valor").toUpperCase()} del año ${v("fecha")}. Conservación: ${cons}${consTxt}. Catalogación: ${v("referencia")}.`;
+  if (v("tamano")) desc += ` Tamaño: ${v("tamano")}.`;
+  if (v("diseno")) desc += ` Diseño: ${v("diseno")}.`;
+  const vacios = [];
+  const extra = (key, rotulo, texto) => { if ($(key + "Na").checked) return; if (texto) desc += ` ${rotulo}: ${texto}.`; else vacios.push(rotulo); };
+  extra("serie", "Serie", v("serie"));
+  extra("num", "Numeración", v("numDesde") && v("numHasta") ? `${v("numDesde")} a ${v("numHasta")}` : "");
+  extra("firmas", "Firmas", v("firmas"));
+  extra("agua", "Marca de agua", v("agua"));
+  desc += `\n\nCODIGO: ` + v("precio").split("").map(ch => PRICE_CODE[ch] || ch).join("");
+  $("descripcion").value = desc;
+
+  computed = { price: computePrice(), sku, condition: isNew() ? "new" : "used" };
+  $("precioML").textContent = "$ " + computed.price.toLocaleString("es-AR");
+  $("sku").textContent = sku || "—";
+  $("condicion").textContent = computed.condition === "new" ? "Nuevo" : "Usado";
+  updateTitleCount();
+  if (vacios.length) msg("pubMsg","info","Quedaron vacíos y no salen en la descripción: " + vacios.join(", ") + ".");
+};
+function updateTitleCount(){ const n = $("titulo").value.length; $("titleCount").textContent = n ? `(${n}/60)` : ""; $("titleCount").style.color = n > 60 ? "var(--err)" : ""; }
+$("titulo").addEventListener("input", updateTitleCount);
+
+// ───────────────────────── Publicar ─────────────────────────
+async function send(validateOnly){
+  if (!computed || !v("titulo") || !v("descripcion")) return msg("pubMsg","err","Primero tocá 'Procesar info'.");
+  if ($("optTemp").checked && !cfg.temp) return msg("pubMsg","err","Tildaste 'Usar foto temporal' pero no hay URL cargada en Configuración.");
+  if (!$("optTemp").checked && !tray.length) return msg("pubMsg","err","Cargá las fotos de este billete antes de seguir.");
+  if ($("titulo").value.length > 60) return msg("pubMsg","err","El título supera los 60 caracteres que permite ML. Acortalo antes de publicar.");
+
+  const data = {
+    validate_only: validateOnly,
+    title: v("titulo"), description: $("descripcion").value.trim(),
+    price: computed.price, sku: computed.sku, condition: computed.condition,
+    attrs: {
+      origen: v("pais"), valor: v("valor"), anio: v("fecha"), diseno: v("diseno"),
+      marca: v("marca"), marca_na: $("marcaNa").checked || !v("marca"), modelo: v("modelo"), modelo_na: $("modeloNa").checked || !v("modelo"),
+    },
+    config: {
+      listing_type: cfg.listing, free_shipping: cfg.ship === "free",
+      warranty_type: cfg.wtype, warranty_time: cfg.wtime, warranty_unit: cfg.wunit,
+      package: { alto: cfg.ph, ancho: cfg.pw, largo: cfg.pl, peso: cfg.pg },
+      stock: parseInt(cfg.stock) || 1, ref_item: cfg.ref, temp_photo_url: cfg.temp,
+    },
+  };
+  const fd = new FormData();
+  $("publishBtn").disabled = $("validateBtn").disabled = true;
+  try {
+    if (!$("optTemp").checked) {
+      msg("pubMsg","info", $("optBg").checked ? "Preparando fotos (dejando el fondo blanco)…" : "Preparando fotos…");
+      for (let k = 0; k < tray.length; k++) fd.append("photo" + k, await photoBlob(tray[k]), `foto${k + 1}`);
     }
+    fd.append("data", JSON.stringify(data));
+    msg("pubMsg","info", validateOnly ? "Validando con Mercado Libre…" : "Publicando en Mercado Libre…");
+    const r = await fetch("/ml/publish", {method:"POST", body:fd}); const d = await r.json();
+    if (d.need_login) return msg("pubMsg","err",'No hay conexión con ML. <a href="/ml/login">Conectar con ML</a>', true);
+    if (!d.ok) return msg("pubMsg","err","ML rechazó la publicación:\n" + d.error
+      + (d.warnings && d.warnings.length ? "\n\nAdvertencias (no impiden publicar):\n• " + d.warnings.join("\n• ") : ""));
+    if (validateOnly) return msg("pubMsg","ok","✓ ML validó la publicación sin errores (no se publicó). Categoría: " + d.category_id
+      + (d.warnings && d.warnings.length ? "\n\nAdvertencias de ML (no impiden publicar):\n• " + d.warnings.join("\n• ") : ""));
+    const esc = t => String(t || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    msg("pubMsg","ok", `✓ Publicada <b>${esc(d.id)}</b> · ${d.description_ok ? "descripción verificada" : "⚠ revisá la descripción en ML"} · <a href="${esc(d.permalink)}" target="_blank" rel="noopener">ver publicación</a>` + (d.ml_title ? `<br>Título generado por ML: <b>${esc(d.ml_title)}</b>` : ""), true);
+    resetNote(); clearTray();
+  } catch(e) {
+    msg("pubMsg","err", String(e.message || e));
+  } finally {
+    $("publishBtn").disabled = $("validateBtn").disabled = false;
+  }
+}
+$("validateBtn").onclick = () => send(true);
+$("publishBtn").onclick = () => send(false);
 
-    function updateDownloadBtn() {
-      rowCounter.textContent = rowCount;
-      if (mlWorkbook && rowCount > 0) {
-        downloadBtn.disabled = false;
-        downloadBtn.style.cursor = "pointer";
-      } else {
-        downloadBtn.disabled = true;
-        downloadBtn.style.cursor = "not-allowed";
-      }
-    }
+// ───────────────────────── Limpiar ─────────────────────────
+function resetNote(){
+  ["pais","valor","referencia","material","tamano","fecha","conservacion","fisher","diseno","precio","costo","titulo","descripcion","numistaId"].forEach(k => $(k).value = "");
+  Object.values(NA).flat().forEach(id => delete $(id).dataset.prev);
+  Object.keys(NA).forEach(k => setNA(k, true));
+  Object.values(NA).flat().forEach(id => delete $(id).dataset.prev);
+  eraArg = false; syncAuto();
+  computed = null; $("precioML").textContent = $("sku").textContent = $("condicion").textContent = "—";
+  capFile = null; $("capDrop").innerHTML = "&#128247; Captura"; $("capDrop").classList.remove("loaded");
+  clearMsg("dataMsg"); updateTitleCount();
+}
+$("clearBtn").onclick = () => { resetNote(); clearMsg("pubMsg"); };
 
-    // ── clear ───────────────────────────────────────────────────────────────
-    clearBtn.addEventListener("click", () => {
-      currentFile = null;
-      placeholder.style.display = "inline";
-      filenameSpan.style.display = "none";
-      filenameSpan.textContent = "";
-      dropzone.classList.remove("loaded", "hover");
+if (new URLSearchParams(location.search).get("ml") === "conectado") { history.replaceState(null, "", "/"); }
+renderTray();
 
-      getDataBtn.disabled = true;
-      getDataBtn.style.cursor = "not-allowed";
-
-      const inputs = document.querySelectorAll(".data-panel input:not(#costoInput)");
-      inputs.forEach(input => {
-        input.disabled = true;
-        input.value = "";
-      });
-
-      const costoInput = document.getElementById("costoInput");
-      costoInput.value = "";
-      costoInput.disabled = true;
-
-      processBtn.disabled = true;
-      processBtn.style.cursor = "not-allowed";
-
-      titulo.disabled = true;
-      titulo.value = "";
-      descripcion.disabled = true;
-      descripcion.value = "";
-
-      excelBtn.disabled = true;
-      excelBtn.style.cursor = "not-allowed";
-    });
-
-    // ── dropzone capturas ───────────────────────────────────────────────────
-    ["dragenter","dragover"].forEach(e => dropzone.addEventListener(e, ev => { ev.preventDefault(); ev.stopPropagation(); dropzone.classList.add("hover"); }));
-    ["dragleave","drop"].forEach(e => dropzone.addEventListener(e, ev => { ev.preventDefault(); ev.stopPropagation(); dropzone.classList.remove("hover"); }));
-
-    dropzone.addEventListener("drop", e => {
-      const file = e.dataTransfer.files?.[0];
-      if(file){
-        currentFile = file;
-        placeholder.style.display = "none";
-        filenameSpan.textContent = "✓ Captura Agregada.png";
-        filenameSpan.style.display = "inline";
-        dropzone.classList.add("loaded");
-        getDataBtn.disabled = false;
-        getDataBtn.style.cursor = "pointer";
-      }
-    });
-
-    document.addEventListener("paste", e => {
-      if (document.activeElement === dropzoneURL || document.activeElement === urlHiddenInput) {
-        const text = e.clipboardData?.getData("text") || "";
-        if (text.trim()) {
-          activeURL = text.trim();
-          urlPlaceholder.style.display = "none";
-          urlDisplay.style.display = "inline";
-          dropzoneURL.classList.add("loaded");
-        }
-        e.preventDefault();
-        return;
-      }
-
-      const items = e.clipboardData?.items || [];
-      for(const item of items){
-        if(item.type.startsWith("image/")){
-          const blob = item.getAsFile();
-          if(blob){
-            currentFile = new File([blob], "captura.png", { type: blob.type });
-            placeholder.style.display = "none";
-            filenameSpan.textContent = "✓ Captura Agregada.png";
-            filenameSpan.style.display = "inline";
-            dropzone.classList.add("loaded");
-            getDataBtn.disabled = false;
-            getDataBtn.style.cursor = "pointer";
-            break;
-          }
-        }
-      }
-    });
-
-    // ── dropzone URL: foco al hacer click ──────────────────────────────────
-    dropzoneURL.addEventListener("click", () => {
-      dropzoneURL.focus();
-    });
-
-    // ── dropzone template ML ────────────────────────────────────────────────
-    ["dragenter","dragover"].forEach(e => dropzoneML.addEventListener(e, ev => { ev.preventDefault(); ev.stopPropagation(); dropzoneML.classList.add("hover"); }));
-    ["dragleave","drop"].forEach(e => dropzoneML.addEventListener(e, ev => { ev.preventDefault(); ev.stopPropagation(); dropzoneML.classList.remove("hover"); }));
-
-    dropzoneML.addEventListener("drop", e => {
-      const file = e.dataTransfer.files?.[0];
-      if(file && file.name.match(/\.xlsx$/i)){
-        loadMLTemplate(file);
-      } else {
-        alert("Por favor arrastrá un archivo .xlsx");
-      }
-    });
-
-    function loadMLTemplate(file) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          mlWorkbook = XLSX.read(e.target.result, { type: "array" });
-          mlSheetName = "Billetes";
-          pendingRows = [];
-          rowCount = 0;
-          mlPlaceholder.style.display = "none";
-          mlFilename.textContent = "✓ " + file.name;
-          mlFilename.style.display = "inline";
-          dropzoneML.classList.add("loaded");
-          updateDownloadBtn();
-        } catch(err) {
-          alert("No se pudo leer el archivo. Asegurate que sea un .xlsx válido.");
-        }
-      };
-      reader.readAsArrayBuffer(file);
-    }
-
-    // ── obtener datos ───────────────────────────────────────────────────────
-    getDataBtn.addEventListener("click", async () => {
-      if(!currentFile) return;
-      const formData = new FormData();
-      formData.append("image", currentFile);
-      try {
-        const res = await fetch("/extract", { method: "POST", body: formData });
-        const data = await res.json();
-        const inputs = document.querySelectorAll(".data-panel input:not(#costoInput)");
-        const keys = ["pais","valor","referencia","metal","diametro","fecha","conservacion","fisher","diseno","precio"];
-        inputs.forEach((input, i) => {
-          input.disabled = false;
-          if(data[keys[i]]) input.value = data[keys[i]];
-        });
-        document.getElementById("costoInput").disabled = false;
-        checkEnableProcessBtn();
-      } catch(err) {
-        console.error("Error al obtener datos:", err);
-      }
-    });
-
-    // ── procesar info ───────────────────────────────────────────────────────
-    processBtn.addEventListener("click", () => {
-      const inputs = document.querySelectorAll(".data-panel input:not(#costoInput)");
-      const getVal = (name) => {
-        const keys = ["pais","valor","referencia","metal","diametro","fecha","conservacion","fisher","diseno","precio"];
-        return inputs[keys.indexOf(name)].value.trim();
-      };
-
-      let tituloText = `${getVal("pais")} - ${getVal("valor")} - Año ${getVal("fecha")} - ${getVal("referencia")}`;
-      if(getVal("fisher")) tituloText += ` - ${getVal("fisher")}`;
-
-      titulo.disabled = false;
-      titulo.value = tituloText;
-
-      const consMap = {
-        "P": "pobre",
-        "F -": "bueno -",
-        "F": "bueno",
-        "F +": "bueno +",
-        "VF -": "muy bueno -",
-        "VF": "muy bueno",
-        "VF +": "muy bueno +",
-        "XF -": "excelente -",
-        "XF": "excelente",
-        "XF +": "excelente +",
-        "Unc -": "nuevo sin uso -",
-        "Unc": "nuevo sin uso",
-        "Proof": ""
-      };
-
-      let consVal = getVal("conservacion");
-      let consText = consMap[consVal] ? ` (${consMap[consVal]})` : "";
-
-      let desc = `Billete impreso en ${getVal("metal")} de ${getVal("pais").toUpperCase()} de ${getVal("valor").toUpperCase()} del año ${getVal("fecha")}. Conservación: ${consVal}${consText}. Catalogación: ${getVal("referencia")}. Tamaño: ${getVal("diametro")}. Diseño: ${getVal("diseno")}.\n\n`;
-
-      const priceMap = { "0":"O","1":"M","2":"U","3":"R","4":"C","5":"I","6":"E","7":"L","8":"A","9":"G", ",":"-", ".":"-" };
-      let precio = getVal("precio").split("").map(ch => priceMap[ch] || ch).join("");
-      desc += `CODIGO: ${precio}`;
-
-      descripcion.disabled = false;
-      descripcion.value = desc;
-
-      checkEnableExcelBtn();
-    });
-
-    // ── agregar fila ────────────────────────────────────────────────────────
-    excelBtn.addEventListener("click", () => {
-      if (!mlWorkbook) {
-        alert("Primero arrastrá el template de ML al dropzone correspondiente.");
-        return;
-      }
-
-      const inputs = document.querySelectorAll(".data-panel input:not(#costoInput)");
-      const getVal = (name) => {
-        const keys = ["pais","valor","referencia","metal","diametro","fecha","conservacion","fisher","diseno","precio"];
-        return inputs[keys.indexOf(name)].value.trim();
-      };
-
-      const tituloVal = titulo.value.trim();
-      const descVal = descripcion.value.trim();
-      const consVal = getVal("conservacion");
-      const precioVal = parseFloat(getVal("precio")) || 0;
-      const paisVal = getVal("pais");
-      const valorVal = getVal("valor");
-      const fechaVal = getVal("fecha");
-      const costoVal = parseFloat(document.getElementById("costoInput").value) || 0;
-
-      // ── SKU por costo ───────────────────────────────────────────────────
-      let skuVal = "";
-      if (costoVal > 0) {
-        if (costoVal >= precioVal) {
-          alert("El costo es mayor o igual al valor — no se puede generar el SKU.");
-          return;
-        }
-        const ganancia = Math.round((precioVal - costoVal) * 10) / 10;
-        const fmt = (n) => String(n).replace(".", "P");
-        skuVal = `X${fmt(costoVal)}Z${fmt(ganancia)}`;
-      }
-
-      const estado = consVal === "Unc" ? "Nuevo" : "Usado";
-      let calcPrecio = ((precioVal * 1500) / 0.84) + 1000;
-      calcPrecio = Math.ceil(calcPrecio / 100) * 100;
-
-      const row = [
-        null, tituloVal, null, estado, "",
-        activeURL,
-        skuVal, 1, calcPrecio, "Unidad", 1,
-        descVal, 10, 15, 1, 0.1, null, "No agregar cuotas", "Sin Costo", "Mercado Envíos",
-        "A cargo del comprador", "Acepto", "Garantía del vendedor",
-        7, "días", "No ofrezco", paisVal, parseFloat(valorVal), null, Number(fechaVal.replace(",", ".")), null,
-      ];
-
-      pendingRows.push(row);
-      rowCount++;
-      updateDownloadBtn();
-
-      excelBtn.textContent = "✓ Fila agregada";
-      excelBtn.style.background = "#198754";
-      setTimeout(() => {
-        excelBtn.textContent = "Agregar Fila";
-        excelBtn.style.background = "#0d6efd";
-      }, 1500);
-    });
-
-    // ── descargar excel ─────────────────────────────────────────────────────
-    downloadBtn.addEventListener("click", () => {
-      if (!mlWorkbook || pendingRows.length === 0) return;
-
-      const ws = mlWorkbook.Sheets[mlSheetName];
-
-      const HEADER_ROWS = 8;
-      const range = XLSX.utils.decode_range(ws["!ref"] || "A1");
-
-      let nextRow = HEADER_ROWS;
-      for (let r = HEADER_ROWS; r <= range.e.r; r++) {
-        const cellB = ws[XLSX.utils.encode_cell({ r, c: 1 })];
-        if (!cellB || !cellB.v) { nextRow = r; break; }
-        nextRow = r + 1;
-      }
-
-      const formatOverrides = {
-        5:  { t: "s", z: "@" },
-        7:  { t: "n", z: "0" },
-        23: { t: "n", z: "0" },
-      };
-
-      pendingRows.forEach((row, offset) => {
-        row.forEach((val, colIdx) => {
-          if (val === null || val === undefined) return;
-          const cellRef = XLSX.utils.encode_cell({ r: nextRow + offset, c: colIdx });
-          const cell = { v: val };
-
-          if (formatOverrides[colIdx]) {
-            cell.t = formatOverrides[colIdx].t;
-            cell.z = formatOverrides[colIdx].z;
-          } else if (typeof val === "number") {
-            cell.t = "n";
-          } else {
-            cell.t = "s";
-          }
-
-          ws[cellRef] = cell;
-        });
-      });
-
-      const newRange = {
-        s: { r: 0, c: 0 },
-        e: { r: nextRow + pendingRows.length - 1, c: Math.max(range.e.c, 33) }
-      };
-      ws["!ref"] = XLSX.utils.encode_range(newRange);
-
-      XLSX.writeFile(mlWorkbook, "template_ML_completo.xlsx");
-    });
-  </script>
+// ───────────────────────── Instagram (independiente de ML) ─────────────────────────
+let igPhotos = [];   // {file, url}
+let igBusy = false;
+function igRender(){
+  const box = $("igDrop"); box.innerHTML = "";
+  if (!igPhotos.length) { box.textContent = "Arrastrá acá la foto"; return; }
+  igPhotos.forEach((p, i) => {
+    const d = document.createElement("div"); d.className = "thumb";
+    const im = document.createElement("img"); im.src = p.url; im.alt = "";
+    const x = document.createElement("button"); x.className = "del"; x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Quitar foto");
+    x.onclick = e => { e.stopPropagation(); if (igBusy) return; URL.revokeObjectURL(p.url); igPhotos.splice(i, 1); igRender(); };
+    d.append(im, x); box.append(d);
+  });
+}
+function igAdd(files){
+  if (igBusy) return;
+  for (const f of files) if (f.type.startsWith("image/") && igPhotos.length < 10) igPhotos.push({file:f, url:URL.createObjectURL(f)});
+  clearMsg("igMsg"); igRender();
+}
+function igReset(){ igPhotos.forEach(p => URL.revokeObjectURL(p.url)); igPhotos = []; $("igPais").value = $("igAnio").value = ""; igRender(); }
+$("igDrop").onclick = () => $("igFile").click();
+$("igFile").onchange = e => { igAdd(e.target.files); e.target.value = ""; };
+["dragenter","dragover"].forEach(ev => $("igDrop").addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); $("igDrop").classList.add("hover"); }));
+["dragleave","drop"].forEach(ev => $("igDrop").addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); $("igDrop").classList.remove("hover"); }));
+$("igDrop").addEventListener("drop", e => igAdd(e.dataTransfer.files));
+$("igClear").onclick = () => { igReset(); clearMsg("igMsg"); };
+$("igPublish").onclick = async () => {
+  if (!v("igPais") || !v("igAnio")) return msg("igMsg","err","Completá País y Año.");
+  if (!igPhotos.length) return msg("igMsg","err","Primero arrastrá una foto.");
+  const caption = cfg.igtext.replace(/\{pa[ií]s\}/gi, () => v("igPais")).replace(/\{a[ñn]o\}/gi, () => v("igAnio"));
+  if (caption.length > 2200) return msg("igMsg","err","El texto supera los 2200 caracteres que permite Instagram.");
+  const fd = new FormData(); fd.append("caption", caption);
+  igPhotos.forEach(p => fd.append("photo", p.file, p.file.name));
+  igBusy = true; $("igPublish").disabled = $("igClear").disabled = true;
+  msg("igMsg","info","Publicando en Instagram…");
+  let started = false;
+  try {
+    const r = await fetch("/ig/publish", {method:"POST", body:fd}); let d = await r.json();
+    if (!d.ok) return msg("igMsg","err", d.error);
+    started = true;
+    const job = d.job; let fails = 0;
+    do {
+      await new Promise(ok => setTimeout(ok, 2000));
+      try { d = await (await fetch("/ig/job/" + job)).json(); fails = 0; } catch(e) { if (++fails > 5) throw e; d = {done:false}; }
+    } while (!d.done);
+    if (!d.ok) return msg("igMsg","err", d.error);
+    igReset();
+    msg("igMsg","ok","✓ Publicado en Instagram. ");
+    if (/^https:\/\//.test(d.permalink || "")) { const a = document.createElement("a"); a.href = d.permalink; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Ver publicación"; $("igMsg").append(a); }
+  } catch(e) {
+    msg("igMsg","err", started ? "Se perdió la conexión con el servidor. Revisá tu perfil antes de reintentar: puede haberse publicado." : "No se pudo enviar: " + (e.message || e));
+  } finally { igBusy = false; $("igPublish").disabled = $("igClear").disabled = false; }
+};
+async function checkIG(){
+  const p = $("igPill");
+  try {
+    const st = await (await fetch("/ig/status")).json();
+    p.className = "pill" + (st.connected ? " on" : ""); p.textContent = st.connected ? "@" + st.username : "Sin conectar"; p.title = st.error || "";
+    if (!st.connected) msg("igMsg","err", st.error);
+  } catch(e) { p.textContent = "Sin respuesta"; }
+}
+igRender(); checkIG();
+</script>
 </body>
 </html>
